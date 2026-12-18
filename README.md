@@ -1,6 +1,7 @@
 # Reto técnico GUNJOP · Acarreo
 
 - [1. Hallazgo principal sobre el retorno en vacío](#1-hallazgo-principal-sobre-el-retorno-en-vacío)
+  - [1.1 Guía de nombres y marcas de tiempo](#11-guía-de-nombres-y-marcas-de-tiempo)
 - [2. Segundo hallazgo sobre la cobertura de telemetría](#2-segundo-hallazgo-sobre-la-cobertura-de-telemetría)
 - [3. Seguimiento de la diferencia de tonelaje](#3-seguimiento-de-la-diferencia-de-tonelaje)
 - [4. Obtención y validación de los datos](#4-obtención-y-validación-de-los-datos)
@@ -10,7 +11,21 @@
 
 **En la ruta de mayor volumen, cerca de nueve de cada diez minutos adicionales de los ciclos más largos se acumulan después de la salida en vacío.** La telemetría permitió localizar una parada recurrente y medir **6 h 47 min** detenidos en ese punto durante retornos de dos camiones en varias rutas. El mapa y los registros por ciclo permiten a despacho verificar qué ocurrió allí y separar las esperas necesarias de las demoras que se pueden reducir.
 
-### 1.1 Dónde se alargan los ciclos
+### 1.1 Guía de nombres y marcas de tiempo
+
+En **TAJO JUSTA → BOT-700-DES_RAM_S**, la flecha indica el recorrido con carga, desde el punto de carguío hasta el de descarga. El retorno en vacío empieza después de la descarga.
+
+| Etiqueta del archivo | Cómo se usa en este análisis |
+|---|---|
+| `TAJO JUSTA` | Nombre registrado del área de carguío de la ruta analizada. |
+| `BOT-700-DES_RAM_S` | Código registrado del punto de descarga de esa ruta. |
+| `llega_carguio` | Hora en que el camión llega al punto de carguío. |
+| `sale_cargado` | Hora en que el camión sale del carguío con material. |
+| `llega_descarga` | Hora en que el camión llega al punto de descarga. |
+| `sale_vacio` | Hora en que el camión sale vacío del punto de descarga. Marca el inicio del intervalo de retorno analizado. |
+| `fin` | Hora de cierre registrada para el ciclo. En la mayoría de los casos coincide con la siguiente llegada a carguío del mismo camión, según la comprobación de la sección 1.2. |
+
+### 1.2 Dónde se alargan los ciclos
 
 Analicé 8.747 ciclos de seis camiones del 15 de agosto al 14 de septiembre de 2026. En la ruta **TAJO JUSTA → BOT-700-DES_RAM_S**, comparé el 10 % de ciclos más largos con el resto dentro de cada turno.
 
@@ -21,7 +36,7 @@ Analicé 8.747 ciclos de seis camiones del 15 de agosto al 14 de septiembre de 2
 
 Para interpretar `fin`, ordené los ciclos por camión. En **8.655 de 8.741** ciclos con un registro siguiente, `fin` coincidió al milisegundo con el siguiente `llega_carguio`. El patrón respalda leerlo como llegada al siguiente carguío en la mayoría de los casos. La definición formal del campo queda por confirmar.
 
-### 1.2 Dónde se concentran las paradas
+### 1.3 Dónde se concentran las paradas
 
 El script procesó las **2.261.686 lecturas de los seis camiones** y las ordenó para cruzarlas con los ciclos por camión y hora. Para estimar duración, traté como observados los intervalos entre lecturas separadas por hasta 10 segundos. Solo **65 de los 412 ciclos largos** tuvieron al menos 90 % de cobertura entre `sale_vacio` y `fin`, todos de CA13 y CA23. En ese subconjunto, los ciclos largos registraron **10,5 a 12,0 min a velocidad cero** por turno, frente a **0,6 a 0,9 min** en el resto con cobertura comparable. También registraron más tiempo en movimiento.
 
@@ -31,13 +46,13 @@ El mapa se limita a **54 ciclos largos** de esos dos camiones que regresaron a T
 
 El **68 %** del tiempo a velocidad cero de esos 54 ciclos quedó a más de 500 unidades de ambos centros estimados, medidas en la cuadrícula del archivo. El **29 %** quedó cerca de la descarga y el **3 %** cerca del carguío. La celda con mayor concentración reunió **138 minutos en 11 ciclos**, de ambos camiones y en nueve fechas. Los seis camiones tuvieron lecturas a velocidad cero en esa celda. La cobertura disponible para los otros cuatro es insuficiente para estimar la duración de sus paradas con el mismo criterio.
 
-### 1.3 Qué se puede ubicar con el mapa
+### 1.4 Qué se puede ubicar con el mapa
 
 La celda principal tiene centro en **X = 1.525, Y = 25** dentro de la cuadrícula de la exportación. Los valores `x` e `y` del CSV están fuera del rango de un par de latitud y longitud en grados decimales. La exportación no identifica el sistema de referencia de coordenadas ni documenta cómo convertir la cuadrícula a latitud y longitud. Para ubicar la celda en Google Maps se necesita el sistema de referencia y, si la cuadrícula es propia de la mina, su transformación o puntos de control equivalentes en un plano georreferenciado. [Consulta por coordenadas en Google Maps](https://support.google.com/maps/answer/18539) · [Georreferenciación con puntos de control en QGIS](https://docs.qgis.org/4.4/en/docs/user_manual/managing_data_source/georeferencer.html)
 
 El mapa permite comparar la posición de la parada con los recorridos y con los centros estimados de carguío y descarga. La evidencia disponible no identifica un cruce, un punto de servicio, un comercio ni otra causa física. El campo `cota` está vacío en las **1.451.262 lecturas de CA13 y CA23**, por lo que la pendiente en sus trayectorias de entrada y salida queda sin comprobar. Un plano vial de mina con su referencia de coordenadas permitiría comprobar si la celda coincide con un desvío, una zona de espera o un acceso de servicio. La bitácora de despacho permitiría contrastar si esa característica explica las paradas.
 
-### 1.4 Impacto operativo
+### 1.5 Impacto operativo
 
 Al revisar la celda en todos los recorridos, observé **64 tramos de al menos un minuto a velocidad cero después de la salida en vacío**, que sumaron **407 min (6 h 47 min)** en **35 ciclos y 31 turnos afectados**. El promedio fue de **13 minutos-camión por turno afectado**. Otros 31 minutos ocurrieron fuera de los ciclos registrados y quedaron fuera de la estimación.
 
@@ -51,11 +66,11 @@ Convertí el tiempo en equivalentes de carga usando la mediana de duración de o
 
 El 50 % es un escenario para dimensionar la oportunidad. Las cargas adicionales dependerían de la proporción de paradas evitables, de la disponibilidad del carguío y del tiempo restante en el turno.
 
-### 1.5 Caso para validar con despacho
+### 1.6 Caso para validar con despacho
 
 El 23 de agosto, CA13 registró 17,3 minutos consecutivos a velocidad cero desde las 21:29, hora de la exportación, durante el ciclo **2305185**. La siguiente llegada a carguío ocurrió 9,4 minutos después de terminar la parada. Conviene ubicar ese punto en el plano de mina y cruzar el intervalo con el código de demora o la bitácora de despacho. Con ese dato, operaciones puede distinguir una espera necesaria de una demora gestionable y medir los minutos recuperables por turno.
 
-### 1.6 Qué contrasté y qué queda abierto
+### 1.7 Qué contrasté y qué queda abierto
 
 - **Mezcla de rutas y turnos.** La concentración del tiempo adicional apareció en ambos turnos al comparar la misma ruta. El patrón de paradas también apareció al comparar por camión dentro del mismo turno y restringir el siguiente carguío a TAJO JUSTA.
 - **Carga o descarga como explicación principal.** Los tiempos registrados en esas etapas explicaron una parte menor de la diferencia. La mayor parte quedó entre la salida en vacío y el cierre del ciclo.
