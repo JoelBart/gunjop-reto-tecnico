@@ -167,6 +167,8 @@ El túnel integrado de DBeaver agotó el tiempo de espera. Inicié sesión con O
 
 Exporté `public.ciclos` y `public.telemetria` a CSV desde DBeaver en la laptop de trabajo. Después copié ambas exportaciones a la laptop personal y ejecuté el análisis con Node.js sobre los CSV originales. Así pude leer el archivo de telemetría completo, que supera el límite de filas de una hoja de Excel.
 
+La consulta a `information_schema.tables`, fuera de los esquemas de sistema, devolvió únicamente `public.ciclos` y `public.telemetria` para la cuenta del reto. La búsqueda no encontró tablas ni vistas adicionales de despacho, pesaje o diagnóstico de telemetría entre los objetos que muestra esa consulta. [Inventario en DBeaver](figuras/inventario-tablas-postgresql.png).
+
 | Exportación | Filas de datos leídas | Columnas | Tamaño |
 |---|---:|---:|---:|
 | `ciclos` | 8.747 | 15 | 1.885.842 bytes |
