@@ -1,0 +1,7 @@
+Data/
+datos/
+tmp/
+*.csv
+*.xlsx
+*.json
+.env
