@@ -105,9 +105,13 @@ El 23 de agosto, CA13 registró 17,3 minutos consecutivos a velocidad cero desde
 
 El umbral de 30 segundos recupera cobertura para seguir recorridos de CA01, CA04 y CA24 a menor resolución. Deja abierta la posibilidad de movimiento entre muestras, por lo que las estimaciones de parada mantienen el límite de 10 segundos. **CA03 es la prioridad para revisar la captura**. Tiene 31 retornos largos sin lecturas y sigue con solo 22 de 82 retornos cubiertos al 90 % incluso con 60 segundos entre muestras.
 
-### 2.2 Caso para verificar en la base de datos
+### 2.2 Caso verificado en la base de datos
 
-Para CA03, el ciclo **2297901** tuvo un retorno de **32 min 29 s** sin muestras en el CSV, el 19 de agosto de 2026 entre **06:26:27.875 y 06:58:57.127**, hora registrada. Comparar ese intervalo con la tabla original, usando el identificador `CA-03` y la misma base horaria. Si la tabla conserva registros, revisar la exportación. Si también hay un vacío en origen, revisar la captura o transmisión del camión. La auditoría `--coverage` devuelve métricas por camión y ejemplos de intervalos para repetir esta comprobación después de cada exportación.
+El 19 de agosto de 2026, el retorno en vacío del camión **CA03**, ciclo **2297901**, **turno B**, con **Daniel Benites Espinoza** como operador asignado, duró **32 min 29 s**. Entre **06:26:27.875 y 06:58:57.127**, hora registrada, se encontraron **cero lecturas** tanto en el CSV como en `public.telemetria`, al consultar el identificador `CA-03`. Por tanto, para este ciclo la brecha ya está presente en la tabla de origen consultada.
+
+![Consulta en DBeaver para CA03, ciclo 2297901. El resultado muestra cero lecturas durante el retorno en vacío.](figuras/ca03-verificacion-postgresql.png)
+
+Las lecturas de CA03 más cercanas en el CSV son del **18 de agosto a las 22:46:48** y del **19 de agosto a las 21:01:38**. Entre ambas pasan **22 h 14 min 50 s**. Queda por confirmar si esos límites también coinciden en PostgreSQL y si hubo lecturas de los demás camiones durante la misma ventana. La causa de la brecha sigue abierta. Si están disponibles, conviene contrastar las marcas con registros del dispositivo y de recepción de telemetría. La auditoría `--coverage` devuelve métricas por camión y otros intervalos para repetir la comprobación.
 
 ### 2.3 Glosario de cobertura
 
