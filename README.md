@@ -10,6 +10,7 @@
   - [4.3 Glosario de acceso y exportación](#43-glosario-de-acceso-y-exportación)
 - [5. Cómo reproducir el análisis](#5-cómo-reproducir-el-análisis)
   - [5.1 Glosario de parámetros y archivos](#51-glosario-de-parámetros-y-archivos)
+- [6. Conclusión y próximos pasos](#6-conclusión-y-próximos-pasos)
 
 ## 1. Hallazgo principal sobre el retorno en vacío
 
@@ -78,7 +79,7 @@ El 50 % es un escenario para dimensionar la oportunidad. Las cargas adicionales 
 
 ### 1.6 Caso para validar con despacho
 
-El 23 de agosto, CA13 registró 17,3 minutos consecutivos a velocidad cero desde las 21:29, hora de la exportación, durante el ciclo **2305185**. La siguiente llegada a carguío ocurrió 9,4 minutos después de terminar la parada. Conviene ubicar ese punto en el plano de mina y cruzar el intervalo con el código de demora o la bitácora de despacho. Con ese dato, operaciones puede distinguir una espera necesaria de una demora gestionable y medir los minutos recuperables por turno.
+El **23 de agosto de 2026**, el camión **CA13** registró **17,3 minutos consecutivos a velocidad cero** entre las **21:29:14.433 y las 21:46:30.076**, hora registrada. El ciclo **`2305185`**, del **turno B**, figura asignado a **Pedro Cruz Medina**. La siguiente llegada a carguío ocurrió 9,4 minutos después de terminar la parada. Conviene ubicar ese punto en el plano de mina, cruzar el intervalo con el código de demora o la bitácora de despacho y consultar al operador asignado. Con ese dato, operaciones puede distinguir una espera necesaria de una demora gestionable y medir los minutos recuperables por turno.
 
 ### 1.7 Qué contrasté y qué queda abierto
 
@@ -222,3 +223,11 @@ node src/gunjop-mapa.mjs resultado-espacial.json | Set-Content -LiteralPath figu
 | `resultado-espacial.json` | Resultado de guardar localmente la salida de `--spatial` para regenerar el mapa. |
 
 Consulta [IA.md](IA.md) para ver qué aportó la IA y cómo se acotaron sus conclusiones.
+
+## 6. Conclusión y próximos pasos
+
+La prioridad es verificar la causa de las paradas recurrentes en el retorno en vacío. En la ruta principal, esa etapa concentró entre **89 % y 93 % del tiempo adicional** de los ciclos más largos, según el turno. El punto identificado acumuló **6 h 47 min a velocidad cero** en los retornos analizados de varias rutas. La parte de ese tiempo que operaciones podría recuperar depende de la causa de las detenciones.
+
+1. **Despacho y operaciones.** Ubicar el punto **X 1525, Y 25** en el plano de mina con la misma cuadrícula que la telemetría. Revisar la bitácora del **23 de agosto de 2026, entre las 21:29:14 y las 21:46:30**, hora registrada. El caso corresponde al **camión CA13, ciclo `2305185`, turno B**, con **Pedro Cruz Medina** como operador asignado. Contrastar su relato con el código de demora y verificar si el mismo motivo aparece en otros ciclos de ese punto. [Caso para validar con despacho](#16-caso-para-validar-con-despacho).
+2. **Telemetría.** Revisar los registros del dispositivo y de recepción de **CA03** entre el **18 de agosto a las 22:46:48** y el **19 de agosto a las 21:01:38**, incluida la ventana del ciclo **`2297901`**. Confirmar si hubo pérdida de captura, transmisión o ingreso de datos. Los otros cinco camiones sí registraron lecturas durante el intervalo. [Verificación en PostgreSQL](#22-caso-verificado-en-la-base-de-datos).
+3. **Pesaje.** Confirmar la definición, unidad, fuente y punto de medición de `toneladas` y `toneladas_reales`. Comparar ciclos con diferencias positivas y negativas con los comprobantes originales y revisar la tara. Esa comparación permitirá saber si la diferencia responde a la definición de los campos o si corresponde investigar el sistema de pesaje. [Hipótesis y verificación de los pesajes](#32-hipótesis-y-verificación-de-los-pesajes).
