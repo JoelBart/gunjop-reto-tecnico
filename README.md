@@ -115,7 +115,9 @@ En PostgreSQL y en el CSV, la última lectura de CA03 antes del retorno fue el *
 
 ![Consulta en DBeaver que confirma las lecturas anterior y posterior a la brecha de CA03 en PostgreSQL.](figuras/ca03-limites-brecha-postgresql.png)
 
-Queda por comprobar si los demás camiones siguieron reportando durante ese intervalo. La causa de la brecha sigue abierta. Si están disponibles, conviene contrastar las marcas con registros del dispositivo y de recepción de telemetría. La auditoría `--coverage` devuelve métricas por camión y otros intervalos para repetir la comprobación.
+En ese mismo intervalo, los **otros cinco camiones** sumaron **88.751 lecturas** en PostgreSQL. Los conteos por camión también coinciden con el CSV. Esto descarta un silencio de toda la flota durante las 22 h 14 min 50 s. [Consulta y conteos por camión en DBeaver](figuras/ca03-comparacion-flota-postgresql.png).
+
+La causa de la brecha de CA03 sigue abierta. Si están disponibles, conviene contrastar las marcas con registros del dispositivo y de recepción de telemetría. La auditoría `--coverage` devuelve métricas por camión y otros intervalos para repetir la comprobación.
 
 ### 2.3 Glosario de cobertura
 
