@@ -43,10 +43,10 @@ const hotX = x(hx);
 const hotY = y(hy);
 const scaleX = 900 - 500 * scale;
 
-console.log(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="730" viewBox="0 0 960 730" role="img" aria-labelledby="titulo descripcion">
+console.log(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="752" viewBox="0 0 960 752" role="img" aria-labelledby="titulo descripcion">
   <title id="titulo">Paradas después de la salida en vacío</title>
   <desc id="descripcion">Mapa basado en GPS. La principal concentración de paradas de los ciclos largos queda alejada de los centros estimados de carguío y descarga.</desc>
-  <rect width="960" height="730" fill="#f7f9fc"/>
+  <rect width="960" height="752" fill="#f7f9fc"/>
   <g font-family="system-ui, sans-serif" fill="#152336" font-size="16">
     <text x="40" y="43" font-size="27" font-weight="700">Paradas después de la salida en vacío</text>
     <text x="40" y="71" fill="#455468">TAJO JUSTA → BOT-700-DES_RAM_S · ${data.long.cycles} ciclos largos y ${data.rest.cycles} de comparación</text>
@@ -66,5 +66,6 @@ console.log(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="730" vi
     <rect x="590" y="666" width="12" height="12" fill="#77859a" opacity="0.55"/>
     <text x="608" y="677">Recorrido de comparación</text>
     <text x="40" y="710" fill="#455468" font-size="14">Círculos punteados de 500 unidades alrededor de los centros estimados de carguío y descarga.</text>
+    <text x="40" y="732" fill="#455468" font-size="14">Cuadrícula de la exportación. Referencia geográfica pendiente de confirmar.</text>
   </g>
 </svg>`);
