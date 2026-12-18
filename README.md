@@ -87,11 +87,13 @@ El umbral de 30 segundos recupera cobertura para seguir recorridos de CA01, CA04
 
 ## Seguimiento · diferencia entre campos de tonelaje
 
-Entre **8.655 ciclos** con ambos valores positivos, `toneladas_reales` fue mayor que `toneladas` en **8.262 ciclos (95,5 %)**. La diferencia mediana por ciclo fue **+24,97 unidades del campo**. Los percentiles 10 y 90 de `toneladas` fueron **210,05 y 213,55**. En `toneladas_reales` fueron **223,0 y 248,7**. El primer campo está mucho más concentrado y el patrón se repite en los seis camiones.
+Entre **8.655 ciclos** con ambos valores positivos, `toneladas_reales` fue mayor que `toneladas` en **8.262 ciclos (95,5 %)** y menor en **393 (4,5 %)**. La diferencia mediana por ciclo fue **+24,97 unidades del campo**. Los percentiles 10 y 90 de `toneladas` fueron **210,05 y 213,55**. En `toneladas_reales` fueron **223,0 y 248,7**. El primer campo está mucho más concentrado y el patrón se repite en los seis camiones.
 
 Una hipótesis es que `toneladas` represente un valor de referencia o una estimación de despacho y `toneladas_reales` una medición por viaje. Otra posibilidad es que los dos valores provengan de fuentes o procesos de ajuste distintos. El nombre y la distribución de los campos, por sí solos, dejan abiertas ambas interpretaciones. [Referencia sobre carga objetivo y validación de pesaje a bordo en minería](https://www.cat.com/en_US/blog/mining/articles/scale-studies.html)
 
-Para resolverlo, revisar la definición, unidad y fuente de cada columna en el diccionario de despacho y cotejar varios ciclos con el registro original de pesaje a bordo o de balanza. Hasta entonces, el impacto operativo se expresa en minutos y equivalentes de carga. Quedan sin verificar tanto el tonelaje recuperable como una posible sobrecarga.
+Si `toneladas_reales` es un pesaje confiable de la carga transportada y `toneladas` es el valor registrado para esa misma carga, la diferencia positiva sería compatible con **subregistro**. Si ambos campos provienen de instrumentos que pesan la misma carga, conviene comprobar si existe un **sesgo de medición** y verificar la calibración contra una balanza de referencia. Una **posible pérdida de material durante el traslado** solo se puede investigar con pesajes comparables del mismo viaje al salir del carguío y al llegar a la descarga. Una diferencia en ese sentido sería un indicio que habría que validar con los registros del viaje.
+
+El primer paso es confirmar la definición, unidad, fuente y momento de captura de cada columna. Después se pueden cotejar ciclos con diferencias positivas y negativas contra los comprobantes originales, verificando la tara y el punto de pesaje. Hasta entonces, el impacto operativo se expresa en minutos y equivalentes de carga. Quedan sin verificar el tonelaje recuperable, una posible sobrecarga y la pérdida física de material.
 
 ## Reproducir
 
