@@ -3,9 +3,13 @@
 - [1. Hallazgo principal sobre el retorno en vacío](#1-hallazgo-principal-sobre-el-retorno-en-vacío)
   - [1.1 Guía de nombres y marcas de tiempo](#11-guía-de-nombres-y-marcas-de-tiempo)
 - [2. Segundo hallazgo sobre la cobertura de telemetría](#2-segundo-hallazgo-sobre-la-cobertura-de-telemetría)
+  - [2.3 Glosario de cobertura](#23-glosario-de-cobertura)
 - [3. Seguimiento de la diferencia de tonelaje](#3-seguimiento-de-la-diferencia-de-tonelaje)
+  - [3.3 Glosario de tonelaje](#33-glosario-de-tonelaje)
 - [4. Obtención y validación de los datos](#4-obtención-y-validación-de-los-datos)
+  - [4.3 Glosario de acceso y exportación](#43-glosario-de-acceso-y-exportación)
 - [5. Cómo reproducir el análisis](#5-cómo-reproducir-el-análisis)
+  - [5.1 Glosario de parámetros y archivos](#51-glosario-de-parámetros-y-archivos)
 
 ## 1. Hallazgo principal sobre el retorno en vacío
 
@@ -24,6 +28,11 @@ En **TAJO JUSTA → BOT-700-DES_RAM_S**, la flecha indica el recorrido con carga
 | `llega_descarga` | Hora en que el camión llega al punto de descarga. |
 | `sale_vacio` | Hora en que el camión sale vacío del punto de descarga. Marca el inicio del intervalo de retorno analizado. |
 | `fin` | Hora de cierre registrada para el ciclo. En la mayoría de los casos coincide con la siguiente llegada a carguío del mismo camión, según la comprobación de la sección 1.2. |
+| Celda del mapa | Área de 50 × 50 unidades en la cuadrícula de la exportación. Agrupa lecturas cercanas y acumula los minutos a velocidad cero observados dentro de ella. |
+| Sistema de referencia de coordenadas | Información necesaria para ubicar la cuadrícula respecto de la Tierra. La exportación no indica cuál se usó. |
+| `cota` | Campo de elevación en la telemetría. Está vacío para CA13 y CA23. |
+| Minuto-camión | Un minuto de tiempo de un camión. Diez minutos de parada de dos camiones suman veinte minutos-camión. |
+| Equivalente de carga | Tiempo recuperable dividido entre la duración de un ciclo comparable. Expresa capacidad teórica de acarreo. |
 
 ### 1.2 Dónde se alargan los ciclos
 
@@ -99,6 +108,16 @@ El umbral de 30 segundos recupera cobertura para seguir recorridos de CA01, CA04
 
 Para CA03, el ciclo **2297901** tuvo un retorno de **32 min 29 s** sin muestras en el CSV, el 19 de agosto de 2026 entre **06:26:27.875 y 06:58:57.127**, hora registrada. Comparar ese intervalo con la tabla original, usando el identificador `CA-03` y la misma base horaria. Si la tabla conserva registros, revisar la exportación. Si también hay un vacío en origen, revisar la captura o transmisión del camión. La auditoría `--coverage` devuelve métricas por camión y ejemplos de intervalos para repetir esta comprobación después de cada exportación.
 
+### 2.3 Glosario de cobertura
+
+| Etiqueta | Cómo leerla |
+|---|---|
+| Retornos largos | Retornos del 10 % de ciclos con mayor duración total de la ruta analizada, seleccionados por separado en cada turno. |
+| Sin lecturas | Retornos sin ningún registro de telemetría dentro del intervalo analizado. |
+| ≥90 % cubierto | Número de retornos en los que los intervalos entre lecturas válidas cubren al menos el 90 % del tiempo de retorno. |
+| 10 s, 30 s y 60 s | Separación máxima admitida entre dos lecturas consecutivas para contar el intervalo entre ellas como cubierto. |
+| `--coverage` | Modo que genera la auditoría de cobertura por camión y señala ventanas para verificar en la base. |
+
 ## 3. Seguimiento de la diferencia de tonelaje
 
 ### 3.1 Diferencia observada
@@ -112,6 +131,16 @@ Una hipótesis es que `toneladas` represente un valor de referencia o una estima
 Si `toneladas_reales` es un pesaje confiable de la carga transportada y `toneladas` es el valor registrado para esa misma carga, la diferencia positiva sería compatible con **subregistro**. Si ambos campos provienen de instrumentos que pesan la misma carga, conviene comprobar si existe un **sesgo de medición** y verificar la calibración contra una balanza de referencia. Una **posible pérdida de material durante el traslado** solo se puede investigar con pesajes comparables del mismo viaje al salir del carguío y al llegar a la descarga. Una diferencia en ese sentido sería un indicio que habría que validar con los registros del viaje.
 
 El primer paso es confirmar la definición, unidad, fuente y momento de captura de cada columna. Después se pueden cotejar ciclos con diferencias positivas y negativas contra los comprobantes originales, verificando la tara y el punto de pesaje. Hasta entonces, el impacto operativo se expresa en minutos y equivalentes de carga. Quedan sin verificar el tonelaje recuperable, una posible sobrecarga y la pérdida física de material.
+
+### 3.3 Glosario de tonelaje
+
+| Etiqueta | Cómo leerla |
+|---|---|
+| `toneladas` y `toneladas_reales` | Campos de tonelaje por ciclo. Su definición, unidad y fuente exactas quedan por confirmar. |
+| Diferencia por ciclo | Resultado de restar `toneladas` a `toneladas_reales` cuando ambos valores son positivos. |
+| Percentiles 10 y 90 | Valores que delimitan aproximadamente el 80 % central de las observaciones. |
+| Tara | Peso del vehículo sin la carga transportada. Sirve para calcular el peso de la carga a partir de un pesaje bruto. |
+| `--tonnage` | Modo que resume las diferencias entre ambos campos para toda la flota y por camión. |
 
 ## 4. Obtención y validación de los datos
 
@@ -132,6 +161,17 @@ Exporté `public.ciclos` y `public.telemetria` a CSV desde DBeaver en la laptop 
 
 Una segunda lectura recorrió ambos archivos hasta el final y verificó que cada registro tuviera el número esperado de campos. Los conteos corresponden a los CSV locales. Queda pendiente cotejarlos con `COUNT(*)` en la base del reto. La dirección remota, las credenciales y los archivos exportados se conservan fuera del repositorio.
 
+### 4.3 Glosario de acceso y exportación
+
+| Etiqueta | Cómo se usa |
+|---|---|
+| DBeaver y PostgreSQL | DBeaver es el cliente con el que se consultó y exportó la información. PostgreSQL es el motor de la base de datos del reto. |
+| Túnel SSH | Conexión cifrada que permitió reenviar el tráfico de DBeaver desde la laptop hasta el puerto de la base de datos en el servidor. |
+| `127.0.0.1` | Dirección que apunta al mismo equipo desde el que se usa. DBeaver se conectó al extremo del túnel en la laptop. |
+| `public.ciclos` y `public.telemetria` | Tablas del esquema `public` con los registros de los viajes y las lecturas del camión, respectivamente. |
+| CSV | Archivo de texto tabular usado para exportar y analizar los registros localmente. |
+| `COUNT(*)` | Función SQL que cuenta filas. Permite cotejar el total de la base con las filas exportadas. |
+
 ## 5. Cómo reproducir el análisis
 
 Con Node.js 24, ejecutar desde la raíz del repositorio. Sustituir `<carpeta-de-exportaciones>` por la carpeta local que contiene `ciclos_202612171428.csv` y `telemetria_202612171428.csv`.
@@ -150,5 +190,15 @@ Para regenerar el mapa desde una salida de `--spatial` guardada localmente en `r
 ```powershell
 node src/gunjop-mapa.mjs resultado-espacial.json > figuras/mapa-paradas.svg
 ```
+
+### 5.1 Glosario de parámetros y archivos
+
+| Etiqueta | Cómo se usa |
+|---|---|
+| `<carpeta-de-exportaciones>` | Ruta local de la carpeta que contiene los dos archivos del reto. |
+| `10 1` o `5 0` | El primer número fija el máximo de segundos entre lecturas. El segundo fija el umbral de velocidad baja en la unidad registrada por el archivo. |
+| `--spatial` | Genera los resúmenes espaciales por celda que se usan para dibujar el mapa. |
+| `--hotspot` | Examina las paradas en la celda principal y estima el tiempo recuperable bajo distintos escenarios. |
+| `resultado-espacial.json` | Resultado de guardar localmente la salida de `--spatial` para regenerar el mapa. |
 
 Consulta [IA.md](IA.md) para ver qué aportó la IA y cómo se acotaron sus conclusiones.
