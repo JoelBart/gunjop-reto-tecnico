@@ -141,7 +141,9 @@ Una hipótesis es que `toneladas` represente un valor de referencia o una estima
 
 Si `toneladas_reales` es un pesaje confiable de la carga transportada y `toneladas` es el valor registrado para esa misma carga, la diferencia positiva sería compatible con **subregistro**. Si ambos campos provienen de instrumentos que pesan la misma carga, conviene comprobar si existe un **sesgo de medición** y verificar la calibración contra una balanza de referencia. Una **posible pérdida de material durante el traslado** solo se puede investigar con pesajes comparables del mismo viaje al salir del carguío y al llegar a la descarga. Una diferencia en ese sentido sería un indicio que habría que validar con los registros del viaje.
 
-El primer paso es confirmar la definición, unidad, fuente y momento de captura de cada columna. Después se pueden cotejar ciclos con diferencias positivas y negativas contra los comprobantes originales, verificando la tara y el punto de pesaje. Hasta entonces, el impacto operativo se expresa en minutos y equivalentes de carga. Quedan sin verificar el tonelaje recuperable, una posible sobrecarga y la pérdida física de material.
+Consulté los comentarios de las columnas `toneladas` y `toneladas_reales` de `public.ciclos` en PostgreSQL. Ambas descripciones devolvieron `NULL`. La consulta deja sin resolver la definición, la unidad, la fuente y el momento de captura de cada campo. [Consulta y resultado en DBeaver](figuras/toneladas-comentarios-postgresql.png).
+
+El siguiente paso es confirmar esos cuatro datos con el diccionario de datos o con el equipo responsable de los pesajes. Después se pueden cotejar ciclos con diferencias positivas y negativas contra los comprobantes originales, verificando la tara y el punto de pesaje. Hasta entonces, el impacto operativo se expresa en minutos y equivalentes de carga. Quedan sin verificar el tonelaje recuperable, una posible sobrecarga y la pérdida física de material.
 
 ### 3.3 Glosario de tonelaje
 
