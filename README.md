@@ -174,7 +174,9 @@ La consulta a `information_schema.tables`, fuera de los esquemas de sistema, dev
 | `ciclos` | 8.747 | 15 | 1.885.842 bytes |
 | `telemetria` | 2.261.686 | 9 | 166.309.396 bytes |
 
-Una segunda lectura recorrió ambos archivos hasta el final y verificó que cada registro tuviera el número esperado de campos. Los conteos corresponden a los CSV locales. Queda pendiente cotejarlos con `COUNT(*)` en la base del reto. La dirección remota, las credenciales y los archivos exportados se conservan fuera del repositorio.
+Una segunda lectura recorrió ambos archivos hasta el final y verificó que cada registro tuviera el número esperado de campos. Los conteos de los CSV coincidieron con `COUNT(*)` en PostgreSQL, con **8.747 filas** en `public.ciclos` y **2.261.686 filas** en `public.telemetria`. Esta comprobación valida el total de filas de cada exportación. [Conteo en DBeaver](figuras/conteo-filas-postgresql.png).
+
+La dirección remota, las credenciales y los archivos exportados se conservan fuera del repositorio.
 
 ### 4.3 Glosario de acceso y exportación
 
