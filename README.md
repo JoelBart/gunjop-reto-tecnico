@@ -111,7 +111,11 @@ El 19 de agosto de 2026, el retorno en vacío del camión **CA03**, ciclo **2297
 
 ![Consulta en DBeaver para CA03, ciclo 2297901. El resultado muestra cero lecturas durante el retorno en vacío.](figuras/ca03-verificacion-postgresql.png)
 
-Las lecturas de CA03 más cercanas en el CSV son del **18 de agosto a las 22:46:48** y del **19 de agosto a las 21:01:38**. Entre ambas pasan **22 h 14 min 50 s**. Queda por confirmar si esos límites también coinciden en PostgreSQL y si hubo lecturas de los demás camiones durante la misma ventana. La causa de la brecha sigue abierta. Si están disponibles, conviene contrastar las marcas con registros del dispositivo y de recepción de telemetría. La auditoría `--coverage` devuelve métricas por camión y otros intervalos para repetir la comprobación.
+En PostgreSQL y en el CSV, la última lectura de CA03 antes del retorno fue el **18 de agosto a las 22:46:48** y la primera posterior fue el **19 de agosto a las 21:01:38**, en la hora registrada. Entre ambas pasan **22 h 14 min 50 s sin lecturas de CA03**. El retorno del ciclo `2297901` cae dentro de ese intervalo.
+
+![Consulta en DBeaver que confirma las lecturas anterior y posterior a la brecha de CA03 en PostgreSQL.](figuras/ca03-limites-brecha-postgresql.png)
+
+Queda por comprobar si los demás camiones siguieron reportando durante ese intervalo. La causa de la brecha sigue abierta. Si están disponibles, conviene contrastar las marcas con registros del dispositivo y de recepción de telemetría. La auditoría `--coverage` devuelve métricas por camión y otros intervalos para repetir la comprobación.
 
 ### 2.3 Glosario de cobertura
 
