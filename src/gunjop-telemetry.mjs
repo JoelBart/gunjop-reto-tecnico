@@ -9,6 +9,8 @@ const maxGapMs = Number(process.argv[3] ?? 10) * 1000;
 const lowSpeed = Number(process.argv[4] ?? 1);
 const includeSpatial = process.argv[5] === '--spatial';
 const includeHotspot = process.argv[5] === '--hotspot';
+const includeCoverage = process.argv[5] === '--coverage';
+const includeTonnage = process.argv[5] === '--tonnage';
 if (!Number.isFinite(maxGapMs) || maxGapMs <= 0 || !Number.isFinite(lowSpeed) || lowSpeed < 0) {
   throw new Error('The telemetry gap must be positive and the speed threshold nonnegative');
 }
@@ -54,6 +56,7 @@ for await (const line of csv('ciclos_202612171428.csv')) {
     total: events[4] - events[0], duration: events[4] - events[3],
     loadingStage: events[1] - events[0], loadedTravel: events[2] - events[1],
     dumpStage: events[3] - events[2],
+    tonnage: readingNumber(row.toneladas), reportedRealTonnage: readingNumber(row.toneladas_reales),
   });
 }
 
@@ -156,7 +159,7 @@ function firstAfter(readings, time) {
   return low;
 }
 
-function match(row) {
+function match(row, gapLimit = maxGapMs) {
   const readings = series.get(row.truck) ?? [];
   let stopped = 0;
   let zero = 0;
@@ -169,7 +172,7 @@ function match(row) {
     const after = readings[i];
     if (before.time >= row.end) break;
     const duration = Math.min(after.time, row.end) - Math.max(before.time, row.empty);
-    if (duration <= 0 || after.time - before.time > maxGapMs ||
+    if (duration <= 0 || after.time - before.time > gapLimit ||
         !Number.isFinite(before.speed) || before.speed < 0 ||
         !Number.isFinite(after.speed) || after.speed < 0) {
       stopRun = 0;
@@ -209,6 +212,67 @@ function compare(rows) {
 
 function sameLoadingArea(row) {
   return row.nextGap === 0 && !row.differentLoadingArea;
+}
+
+function auditCoverage(rows) {
+  const thresholds = [10, 30, 60];
+  const report = {};
+  for (const [truck, truckCycles] of Object.entries(Object.groupBy(rows, row => row.truck))) {
+    const readings = series.get(truck) ?? [];
+    const gaps = [];
+    const detail = truckCycles.map(row => {
+      const left = firstAfter(readings, row.empty - 1);
+      const right = firstAfter(readings, row.end);
+      let maxInteriorGapSeconds = null;
+      for (let i = left + 1; i < right; i++) {
+        const gap = (readings[i].time - readings[i - 1].time) / 1000;
+        gaps.push(gap);
+        maxInteriorGapSeconds = Math.max(maxInteriorGapSeconds ?? 0, gap);
+      }
+      return {
+        id: row.id,
+        shift: row.shift,
+        start: new Date(row.empty).toISOString().slice(0, -1),
+        end: new Date(row.end).toISOString().slice(0, -1),
+        samples: right - left,
+        maxInteriorGapSeconds,
+        duration: row.duration,
+        covered: thresholds.map(seconds => match(row, seconds * 1000).covered),
+      };
+    });
+    const duration = detail.reduce((sum, row) => sum + row.duration, 0);
+    const zeroSampleWindows = detail.filter(row => row.samples === 0);
+    const worstGap = detail.toSorted((a, b) => (b.maxInteriorGapSeconds ?? 0) - (a.maxInteriorGapSeconds ?? 0))[0];
+    report[truck] = {
+      cycles: detail.length,
+      zeroSampleWindows: zeroSampleWindows.length,
+      zeroTimeCoveredAt10Seconds: detail.filter(row => row.covered[0] === 0).length,
+      gapSecondsPercentiles: quantiles(gaps),
+      byThreshold: thresholds.map((maxGapSeconds, index) => ({
+        maxGapSeconds,
+        weightedCoverage: round(detail.reduce((sum, row) => sum + row.covered[index], 0) / duration),
+        withAtLeast90Percent: detail.filter(row => row.duration > 0 && row.covered[index] / row.duration >= 0.9).length,
+      })),
+      sampleZeroWindow: zeroSampleWindows[0] ?? null,
+      largestObservedGapWindow: worstGap,
+    };
+  }
+  return report;
+}
+
+function compareTonnage(rows) {
+  const paired = rows.filter(row => Number.isFinite(row.tonnage) && row.tonnage > 0 &&
+    Number.isFinite(row.reportedRealTonnage) && row.reportedRealTonnage > 0);
+  const differences = paired.map(row => row.reportedRealTonnage - row.tonnage);
+  return {
+    rows: rows.length,
+    positivePairs: paired.length,
+    reportedRealGreater: differences.filter(value => value > 0).length,
+    reportedRealEqual: differences.filter(value => value === 0).length,
+    tonnagePercentiles: quantiles(paired.map(row => row.tonnage)),
+    reportedRealPercentiles: quantiles(paired.map(row => row.reportedRealTonnage)),
+    differencePercentiles: quantiles(differences),
+  };
 }
 
 function distance(a, b) {
@@ -306,11 +370,16 @@ function spatialSummary(rows, anchors) {
 const route = cycles.filter(row => row.from === routeFrom && row.to === routeTo);
 const byShift = {};
 const spatialGroups = { long: [], rest: [] };
+const coverageGroups = { long: [], rest: [] };
 for (const shift of new Set(route.map(row => row.shift))) {
   const ranked = route.filter(row => row.shift === shift).sort((a, b) => b.total - a.total).map(match);
   const cutoff = Math.ceil(ranked.length / 10);
   const long = ranked.slice(0, cutoff);
   const rest = ranked.slice(cutoff);
+  if (includeCoverage) {
+    coverageGroups.long.push(...long);
+    coverageGroups.rest.push(...rest);
+  }
   if (includeHotspot) {
     const longIds = new Set(long.map(row => row.id));
     for (const row of cycles) {
@@ -352,8 +421,16 @@ if (includeSpatial) {
   spatial = { anchors, long: spatialSummary(spatialGroups.long, anchors), rest: spatialSummary(reference, anchors) };
 }
 const hotspot = includeHotspot ? inspectHotspot(series, cycles, maxGapMs) : undefined;
+const coverageAudit = includeCoverage ? {
+  long: auditCoverage(coverageGroups.long), rest: auditCoverage(coverageGroups.rest),
+} : undefined;
+const tonnage = includeTonnage ? {
+  all: compareTonnage(cycles),
+  byTruck: Object.fromEntries(Object.entries(Object.groupBy(cycles, row => row.truck))
+    .map(([truck, rows]) => [truck, compareTonnage(rows)])),
+} : undefined;
 console.log(JSON.stringify({
   maxGapSeconds: maxGapMs / 1000, lowSpeed, telemetryRows, invalidSpeed,
   repeatedTelemetryTimes, fleetNextArrival: nextArrivalSummary(cycles),
-  routeNextArrival: nextArrivalSummary(route), byShift, spatial, hotspot,
+  routeNextArrival: nextArrivalSummary(route), byShift, spatial, hotspot, coverageAudit, tonnage,
 }, null, 2));

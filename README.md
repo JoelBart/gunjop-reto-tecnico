@@ -1,6 +1,8 @@
 # Reto técnico GUNJOP · Acarreo
 
-**En la ruta más transitada, cerca de nueve de cada diez minutos adicionales de los ciclos más largos ocurren después de salir vacío.** El GPS mostró un punto de parada recurrente que despacho puede identificar y revisar.
+## Conclusión
+
+**En la ruta de mayor volumen, cerca de nueve de cada diez minutos adicionales de los ciclos más largos se acumulan después de la salida en vacío.** La telemetría permitió localizar una parada recurrente y medir **6 h 47 min** detenidos en ese punto durante retornos de dos camiones en varias rutas. El mapa y los registros por ciclo permiten a despacho verificar qué ocurrió allí y separar las esperas necesarias de las demoras que se pueden reducir.
 
 ## Obtención y validación de los datos
 
@@ -65,6 +67,32 @@ El 50 % es un escenario para dimensionar la oportunidad. Las cargas adicionales 
 - **GPS discontinuo o umbral de velocidad.** Al contar solo pares de lecturas con velocidad exactamente cero y un máximo de cinco segundos entre ellas, la concentración principal se mantuvo. La cobertura limita la inferencia para los demás camiones.
 - **Motivo de la parada.** El caudal positivo durante buena parte de las paradas es compatible con un motor en marcha. Las diferencias de escala entre los campos de combustible impiden estimar un volumen confiable. Los archivos del reto disponibles para el análisis no incluyen códigos de demora ni un plano oficial. La función del punto y la fracción recuperable siguen abiertas.
 
+## Segundo hallazgo · cobertura desigual de telemetría
+
+**El análisis de paradas con resolución de 10 segundos solo pudo cubrir adecuadamente 65 de los 412 retornos largos de la ruta principal.** La auditoría volvió a medir la cobertura de cada retorno entre `sale_vacio` y `fin`. Para cada umbral de separación entre lecturas, contó los ciclos con al menos el 90 % del tiempo cubierto. También contó los retornos que carecían de muestras.
+
+| Camión | Retornos largos | Sin lecturas | ≥90 % cubierto con 10 s | Con 30 s | Con 60 s |
+|---|---:|---:|---:|---:|---:|
+| CA01 | 65 | 6 | 0 | 59 | 59 |
+| CA03 | 82 | 31 | 0 | 19 | 22 |
+| CA04 | 79 | 0 | 0 | 76 | 77 |
+| CA13 | 76 | 11 | 34 | 39 | 45 |
+| CA23 | 48 | 2 | 31 | 33 | 33 |
+| CA24 | 62 | 1 | 0 | 59 | 61 |
+| **Total** | **412** | **51** | **65** | **285** | **297** |
+
+El umbral de 30 segundos recupera cobertura para seguir recorridos de CA01, CA04 y CA24 a menor resolución. Deja abierta la posibilidad de movimiento entre muestras, por lo que las estimaciones de parada mantienen el límite de 10 segundos. **CA03 es la prioridad para revisar la captura**. Tiene 31 retornos largos sin lecturas y sigue con solo 22 de 82 retornos cubiertos al 90 % incluso con 60 segundos entre muestras.
+
+**Verificación propuesta.** Para CA03, el ciclo **2297901** tuvo un retorno de **32 min 29 s** sin muestras en el CSV, el 19 de agosto de 2026 entre **06:26:27.875 y 06:58:57.127**, hora registrada. Comparar ese intervalo con la tabla original, usando el identificador `CA-03` y la misma base horaria. Si la tabla conserva registros, revisar la exportación. Si también hay un vacío en origen, revisar la captura o transmisión del camión. La auditoría `--coverage` devuelve métricas por camión y ejemplos de intervalos para repetir esta comprobación después de cada exportación.
+
+## Seguimiento · diferencia entre campos de tonelaje
+
+Entre **8.655 ciclos** con ambos valores positivos, `toneladas_reales` fue mayor que `toneladas` en **8.262 ciclos (95,5 %)**. La diferencia mediana por ciclo fue **+24,97 unidades del campo**. Los percentiles 10 y 90 de `toneladas` fueron **210,05 y 213,55**. En `toneladas_reales` fueron **223,0 y 248,7**. El primer campo está mucho más concentrado y el patrón se repite en los seis camiones.
+
+Una hipótesis es que `toneladas` represente un valor de referencia o una estimación de despacho y `toneladas_reales` una medición por viaje. Otra posibilidad es que los dos valores provengan de fuentes o procesos de ajuste distintos. El nombre y la distribución de los campos, por sí solos, dejan abiertas ambas interpretaciones. [Referencia sobre carga objetivo y validación de pesaje a bordo en minería](https://www.cat.com/en_US/blog/mining/articles/scale-studies.html)
+
+Para resolverlo, revisar la definición, unidad y fuente de cada columna en el diccionario de despacho y cotejar varios ciclos con el registro original de pesaje a bordo o de balanza. Hasta entonces, el impacto operativo se expresa en minutos y equivalentes de carga. Quedan sin verificar tanto el tonelaje recuperable como una posible sobrecarga.
+
 ## Reproducir
 
 Con Node.js 24, ejecutar desde la raíz del repositorio. Sustituir `<carpeta-de-exportaciones>` por la carpeta local que contiene `ciclos_202612171428.csv` y `telemetria_202612171428.csv`.
@@ -74,6 +102,8 @@ node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1
 node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --spatial
 node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --hotspot
 node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 5 0 --spatial
+node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --coverage
+node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --tonnage
 ```
 
 Para regenerar el mapa desde una salida de `--spatial` guardada localmente en `resultado-espacial.json`:
