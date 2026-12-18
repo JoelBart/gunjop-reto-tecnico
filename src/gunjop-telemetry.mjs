@@ -372,7 +372,7 @@ const byShift = {};
 const spatialGroups = { long: [], rest: [] };
 const coverageGroups = { long: [], rest: [] };
 for (const shift of new Set(route.map(row => row.shift))) {
-  const ranked = route.filter(row => row.shift === shift).sort((a, b) => b.total - a.total).map(match);
+  const ranked = route.filter(row => row.shift === shift).sort((a, b) => b.total - a.total).map(row => match(row));
   const cutoff = Math.ceil(ranked.length / 10);
   const long = ranked.slice(0, cutoff);
   const rest = ranked.slice(cutoff);

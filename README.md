@@ -21,6 +21,7 @@ En **TAJO JUSTA → BOT-700-DES_RAM_S**, la flecha indica el recorrido con carga
 
 | Etiqueta del archivo | Cómo se usa en este análisis |
 |---|---|
+| Ciclo de acarreo | Un viaje de un camión tal como se registra en `ciclos`. Se mide desde `llega_carguio` hasta `fin` e incluye el carguío, el traslado con carga, la descarga y el intervalo de retorno en vacío. |
 | `TAJO JUSTA` | Nombre registrado del área de carguío de la ruta analizada. |
 | `BOT-700-DES_RAM_S` | Código registrado del punto de descarga de esa ruta. |
 | `llega_carguio` | Hora en que el camión llega al punto de carguío. |
@@ -174,6 +175,8 @@ Una segunda lectura recorrió ambos archivos hasta el final y verificó que cada
 
 ## 5. Cómo reproducir el análisis
 
+Estos comandos permiten volver a calcular los resultados del README y regenerar el mapa a partir de los CSV originales del reto. El mapa ya se puede ver en la sección 1.3.
+
 Con Node.js 24, ejecutar desde la raíz del repositorio. Sustituir `<carpeta-de-exportaciones>` por la carpeta local que contiene `ciclos_202612171428.csv` y `telemetria_202612171428.csv`.
 
 ```powershell
@@ -185,10 +188,11 @@ node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --coverage
 node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --tonnage
 ```
 
-Para regenerar el mapa desde una salida de `--spatial` guardada localmente en `resultado-espacial.json`:
+Para regenerar el mapa, guardar el resumen espacial en un archivo local y usarlo para crear la figura.
 
 ```powershell
-node src/gunjop-mapa.mjs resultado-espacial.json > figuras/mapa-paradas.svg
+node src/gunjop-telemetry.mjs "<carpeta-de-exportaciones>" 10 1 --spatial | Set-Content -LiteralPath resultado-espacial.json -Encoding utf8
+node src/gunjop-mapa.mjs resultado-espacial.json | Set-Content -LiteralPath figuras/mapa-paradas.svg -Encoding utf8
 ```
 
 ### 5.1 Glosario de parámetros y archivos
